@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fijne Kerst & Gelukkig 2027, Marloes! 🎄</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: radial-gradient(circle at top, #0f3d2e 0%, #071f17 60%, #03110c 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            color: #1f2937;
+        }
+
+        .font-christmas {
+            font-family: 'Mountains of Christmas', cursive;
+        }
+
+        #snow-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .christmas-card {
+            background: linear-gradient(145deg, #fffdf9 0%, #fdf6e9 100%);
+            box-shadow: 
+                0 22px 45px -12px rgba(0, 0, 0, 0.65),
+                0 0 0 2px rgba(212, 175, 55, 0.5),
+                inset 0 0 35px rgba(212, 175, 55, 0.12);
+            transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.4s ease;
+        }
+
+        .page-enter {
+            animation: slideIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes slideIn {
+            0% {
+                opacity: 0;
+                transform: translateY(16px) scale(0.98);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-6px) rotate(3deg); }
+        }
+        .animate-float {
+            animation: floatSlow 3.5s ease-in-out infinite;
+        }
+
+        .light-bulb {
+            width: 11px;
+            height: 16px;
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            animation: twinkle 1.8s infinite alternate;
+        }
+        .light-bulb:nth-child(odd) { animation-delay: 0.4s; }
+        .light-bulb:nth-child(3n) { animation-delay: 0.9s; }
+
+        @keyframes twinkle {
+            0% { opacity: 0.45; transform: scale(0.92); filter: brightness(0.9); }
+            100% { opacity: 1; transform: scale(1.08); filter: brightness(1.3); }
+        }
+
+        .victory-gradient {
+            background: linear-gradient(135deg, #2563eb 0%, #7c3aed 50%, #db2777 100%);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-3 sm:p-6 relative selection:bg-red-200 selection:text-red-900">
+
+    <!-- Sneeuw Canvas op de achtergrond -->
+    <canvas id="snow-canvas"></canvas>
+
+    <!-- Hoofdcontainer voor de Kerstkaart -->
+    <main class="w-full max-w-2xl relative z-20 my-2">
+
+        <!-- Pagina Indicator / Tabbladen boven de kaart -->
+        <div class="flex justify-center gap-2 sm:gap-3 mb-3.5">
+            <button id="tab-cover" onclick="goToPage(0)" class="px-3.5 py-2 rounded-full text-xs sm:text-sm font-bold transition-all duration-300 bg-amber-400 text-red-950 shadow-lg ring-2 ring-amber-200 cursor-pointer">
+                ✉️ Omslag
+            </button>
+            <button id="tab-page1" onclick="goToPage(1)" class="px-3.5 py-2 rounded-full text-xs sm:text-sm font-bold transition-all duration-300 bg-white/15 text-amber-100 hover:bg-white/25 backdrop-blur-sm cursor-pointer">
+                🎄 1. Kerstwens & RDW
+            </button>
+            <button id="tab-page2" onclick="goToPage(2)" class="px-3.5 py-2 rounded-full text-xs sm:text-sm font-bold transition-all duration-300 bg-white/15 text-amber-100 hover:bg-white/25 backdrop-blur-sm cursor-pointer">
+                🎮 2. Gamen & Groetjes
+            </button>
+        </div>
+
+        <!-- De Wenskaart -->
+        <div class="christmas-card rounded-3xl overflow-hidden border-2 border-amber-400/60 relative">
+            
+            <!-- Kerstlichtjes slinger bovenaan -->
+            <div class="bg-gradient-to-r from-red-900 via-red-800 to-red-900 py-2.5 px-4 flex justify-around items-center border-b-2 border-amber-400/50 shadow-inner">
+                <div class="light-bulb bg-amber-300 shadow-[0_0_12px_#fcd34d]"></div>
+                <div class="light-bulb bg-red-400 shadow-[0_0_12px_#f87171]"></div>
+                <div class="light-bulb bg-emerald-400 shadow-[0_0_12px_#34d399]"></div>
+                <div class="light-bulb bg-sky-300 shadow-[0_0_12px_#7dd3fc]"></div>
+                <div class="light-bulb bg-amber-300 shadow-[0_0_12px_#fcd34d]"></div>
+                <div class="light-bulb bg-rose-400 shadow-[0_0_12px_#fb7185]"></div>
+                <div class="light-bulb bg-emerald-400 shadow-[0_0_12px_#34d399]"></div>
+                <div class="light-bulb bg-amber-300 shadow-[0_0_12px_#fcd34d]"></div>
+            </div>
+
+            <!-- ==========================================
+                 PAGINA 0: VOORKANT / OMSLAG VAN DE KAART
+                 ========================================== -->
+            <section id="page-0" class="page-enter p-6 sm:p-10 text-center flex flex-col items-center justify-between min-h-[460px] bg-[radial-gradient(circle_at_center,#991b1b_0%,#7f1d1d_65%,#450a0a_100%)] text-amber-50 relative">
+                
+                <!-- Subtiele hoekornamenten -->
+                <div class="w-full flex justify-between items-center text-amber-300/70 text-xl sm:text-2xl select-none">
+                    <span>✨❄️</span>
+                    <span class="text-xs uppercase tracking-widest font-semibold text-amber-200/90 bg-black/25 px-3 py-1 rounded-full border border-amber-400/30">Speciale Editie • 2027</span>
+                    <span>❄️✨</span>
+                </div>
+
+                <!-- Middenstuk van de omslag -->
+                <div class="my-6 flex flex-col items-center">
+                    <div class="text-6xl sm:text-7xl mb-3.5 animate-float drop-shadow-[0_10px_15px_rgba(0,0,0,0.4)]">
+                        🎄🎁
+                    </div>
+                    <p class="uppercase tracking-[0.2em] text-amber-300 text-xs sm:text-sm font-bold mb-1.5">
+                        Persoonlijke Kerstgroet Voor
+                    </p>
+                    <h1 class="font-christmas text-5xl sm:text-7xl text-white drop-shadow-[0_4px_10px_rgba(0,0,0,0.5)] tracking-wide mb-2.5">
+                        Lieve Marloes
+                    </h1>
+                    <div class="h-1 w-28 bg-gradient-to-r from-transparent via-amber-400 to-transparent rounded-full my-2.5"></div>
+                    <p class="text-amber-100/90 text-base sm:text-lg max-w-md leading-relaxed">
+                        Een feestelijke kaart vol trots, mooie vooruitzichten voor <strong class="text-amber-300">2027</strong> en een hele belangrijke missie...
+                    </p>
+                </div>
+
+                <!-- Knop om de kaart te openen -->
+                <div class="w-full flex flex-col items-center gap-2.5">
+                    <button onclick="openCard()" class="group relative inline-flex items-center justify-center gap-2.5 px-7 py-3.5 bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400 hover:from-amber-300 hover:to-yellow-200 text-red-950 font-extrabold text-base sm:text-lg rounded-2xl shadow-[0_10px_25px_rgba(251,191,36,0.4)] transform transition hover:-translate-y-0.5 active:translate-y-0 cursor-pointer">
+                        <span>Open je kerstkaart</span>
+                        <span class="text-xl transition-transform group-hover:translate-x-1">🎅➡️</span>
+                    </button>
+                    <span class="text-xs text-amber-200/70">Klik om naar binnen te bladeren</span>
+                </div>
+            </section>
+
+            <!-- ==========================================
+                 PAGINA 1: DE KERSTGROET & RDW TROTS
+                 ========================================== -->
+            <section id="page-1" class="hidden p-6 sm:p-9 text-gray-800 relative">
+                
+                <!-- Header Pagina 1 -->
+                <div class="text-center mb-5">
+                    <span class="inline-block bg-red-100 text-red-800 text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full mb-2 border border-red-200">
+                        Pagina 1 van 2 • Kerst & 2027
+                    </span>
+                    <h2 class="font-christmas text-3xl sm:text-5xl text-red-800 leading-tight">
+                        Fijne Kerst & Gelukkig 2027, Lieve Marloes! 🎄✨
+                    </h2>
+                </div>
+
+                <!-- Hoofdtekst -->
+                <div class="space-y-4 text-gray-700 text-base sm:text-lg leading-relaxed">
+                    <p>
+                        Allereerst hele fijne, gezellige feestdagen gewenst en alvast de allerbeste wensen voor een stralend <strong class="text-red-800 font-bold">2027</strong>! 🥂
+                    </p>
+
+                    <!-- Highlight Box: MEGA TROTS & RDW -->
+                    <div class="bg-gradient-to-br from-emerald-50 to-teal-50 border-l-4 border-emerald-600 rounded-2xl p-4 sm:p-5 shadow-sm my-4">
+                        <div class="flex items-start gap-3">
+                            <span class="text-2xl sm:text-3xl mt-0.5">🏆</span>
+                            <div>
+                                <h3 class="font-bold text-emerald-950 text-base sm:text-lg mb-1">
+                                    MEGA trots op jou!
+                                </h3>
+                                <p class="text-emerald-900/90 text-sm sm:text-base leading-relaxed">
+                                    Ik wil je even zeggen dat ik <strong>MEGA trots</strong> ben op alles wat je allemaal gedaan hebt en nog steeds elke dag doet. En ik ben zó ontzettend blij voor je dat je volgend jaar eindelijk mijn <strong>directe RDW-collega</strong> mag worden! 🚗💨
+                                </p>
+                                <p class="text-emerald-950 font-semibold text-sm sm:text-base mt-2">
+                                    Dat heb je echt dik – en eigenlijk al véél eerder – verdiend! 👏✨
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p>
+                        Op naar een geweldig 2027 waarin we hopelijk weer heel veel samen mogen doen:
+                    </p>
+
+                    <!-- 3 Gezellige Iconen Kaartjes -->
+                    <div class="grid grid-cols-3 gap-2.5 sm:gap-4 pt-1 pb-2">
+                        <div class="bg-amber-50/90 border border-amber-200/80 rounded-2xl p-3 text-center shadow-sm hover:scale-105 transition-transform">
+                            <div class="text-2xl sm:text-3xl mb-1">🚗💼</div>
+                            <div class="font-bold text-red-900 text-xs sm:text-sm">Samen werken</div>
+                            <div class="text-[11px] sm:text-xs text-gray-600">Collega's bij RDW!</div>
+                        </div>
+                        <div class="bg-amber-50/90 border border-amber-200/80 rounded-2xl p-3 text-center shadow-sm hover:scale-105 transition-transform">
+                            <div class="text-2xl sm:text-3xl mb-1">🍽️🥂</div>
+                            <div class="font-bold text-red-900 text-xs sm:text-sm">Lekker eten</div>
+                            <div class="text-[11px] sm:text-xs text-gray-600">Gezellig tafelen</div>
+                        </div>
+                        <div class="bg-amber-50/90 border border-amber-200/80 rounded-2xl p-3 text-center shadow-sm hover:scale-105 transition-transform">
+                            <div class="text-2xl sm:text-3xl mb-1">🎬🍿</div>
+                            <div class="font-bold text-red-900 text-xs sm:text-sm">Films kijken</div>
+                            <div class="text-[11px] sm:text-xs text-gray-600">Popcorn erbij!</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Navigatieknoppen onderaan Pagina 1 -->
+                <div class="mt-6 pt-5 border-t border-amber-200/80 flex flex-col sm:flex-row items-center justify-between gap-3">
+                    <button onclick="goToPage(0)" class="w-full sm:w-auto px-4 py-2.5 rounded-xl text-sm font-semibold text-gray-600 hover:text-gray-900 hover:bg-amber-100/60 transition cursor-pointer">
+                        ⬅️ Terug naar omslag
+                    </button>
+                    <button onclick="goToPage(2)" class="w-full sm:w-auto px-5 py-3 rounded-2xl bg-gradient-to-r from-red-700 to-red-800 hover:from-red-600 hover:to-red-700 text-white font-bold text-sm sm:text-base shadow-lg hover:shadow-xl transform transition hover:-translate-y-0.5 flex items-center justify-center gap-2 cursor-pointer">
+                        <span>Volgende pagina: De écht belangrijke zaken</span>
+                        <span>🎮 ➡️</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- ==========================================
+                 PAGINA 2: GAMEN MET JESSE & GROETJES
+                 ========================================== -->
+            <section id="page-2" class="hidden p-6 sm:p-9 text-gray-800 relative">
+                
+                <!-- Header Pagina 2 -->
+                <div class="text-center mb-5">
+                    <span class="inline-block bg-indigo-100 text-indigo-800 text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full mb-2 border border-indigo-200">
+                        Pagina 2 van 2 • Bonus Missie
+                    </span>
+                    <h2 class="font-christmas text-4xl sm:text-5xl text-indigo-900 leading-tight">
+                        Tijd om te gamen! 🎮🔥
+                    </h2>
+                </div>
+
+                <!-- Fortnite Squad Kaart -->
+                <div class="victory-gradient rounded-2xl p-5 sm:p-6 text-white shadow-xl mb-5 relative overflow-hidden">
+                    <div class="absolute -right-4 -bottom-4 text-7xl opacity-15 select-none rotate-12">🎯</div>
+                    
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="bg-yellow-400 text-indigo-950 text-xs font-black uppercase tracking-wider px-3 py-1 rounded-lg shadow">
+                            👑 Squad Doel 2027
+                        </span>
+                        <span class="text-xs font-semibold bg-white/20 px-2.5 py-1 rounded-full">
+                            Battle Bus Ready 🚌
+                        </span>
+                    </div>
+
+                    <p class="text-base sm:text-lg leading-relaxed font-medium mb-4">
+                        Nu het officiële kerstgedeelte achter de rug is, even over de zaken die écht tellen: het wordt de hoogste tijd dat we weer een keer <strong>Fortnite</strong> gaan spelen samen met <strong>Jesse</strong>! 🎮💥
+                    </p>
+
+                    <div class="bg-black/25 backdrop-blur-sm rounded-xl p-3.5 border border-white/15 flex flex-col sm:flex-row items-center justify-between gap-3">
+                        <div class="text-sm text-indigo-100">
+                            <span class="font-bold text-yellow-300">Missie:</span> Bouwen, looten, heel hard lachen en die <em>#1 Victory Royale</em> pakken!
+                        </div>
+                        <button onclick="triggerVictoryRoyale()" class="shrink-0 px-4 py-2 bg-yellow-400 hover:bg-yellow-300 text-indigo-950 font-extrabold text-xs sm:text-sm rounded-xl shadow-md transition transform active:scale-95 cursor-pointer">
+                            🎉 Vier Victory Royale!
+                        </button>
+                    </div>
+                </div>
+
+                <!-- P.S. Groetjes sectie -->
+                <div class="bg-amber-50 border-2 border-dashed border-amber-400 rounded-2xl p-4 sm:p-5 text-center relative">
+                    <div class="inline-block bg-red-700 text-white text-xs font-bold uppercase px-2.5 py-0.5 rounded-md mb-1.5">
+                        P.S. Niet vergeten!
+                    </div>
+                    <p class="text-gray-800 text-base sm:text-lg font-semibold leading-relaxed">
+                        Doe de hartelijke groetjes aan je moeder 😉
+                        <span class="block text-gray-600 font-normal text-sm sm:text-base mt-0.5">
+                            ...en aan je vader natuurlijk ook! 🎄❤️
+                        </span>
+                    </p>
+                </div>
+
+                <!-- Navigatie & Vuurwerk knop onderaan Pagina 2 -->
+                <div class="mt-6 pt-5 border-t border-amber-200/80 flex flex-col sm:flex-row items-center justify-between gap-3">
+                    <button onclick="goToPage(1)" class="w-full sm:w-auto px-4 py-2.5 rounded-xl text-sm font-semibold text-gray-600 hover:text-gray-900 hover:bg-amber-100/60 transition cursor-pointer">
+                        ⬅️ Vorige pagina
+                    </button>
+                    <button onclick="triggerFireworks()" class="w-full sm:w-auto px-6 py-3 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-500 hover:to-teal-600 text-white font-bold text-sm sm:text-base shadow-lg hover:shadow-xl transform transition hover:-translate-y-0.5 flex items-center justify-center gap-2 cursor-pointer">
+                        <span>🎆 Proost op 2027! (Vuurwerk)</span>
+                    </button>
+                </div>
+            </section>
+
+        </div>
+
+        <!-- Kleine footer onder de kaart -->
+        <p class="text-center text-amber-200/60 text-xs mt-3.5">
+            Met veel plezier gemaakt voor Marloes • Op naar een fantastisch 2027 ✨
+        </p>
+    </main>
+
+    <script>
+        let currentPage = 0;
+
+        function goToPage(pageIndex) {
+            currentPage = pageIndex;
+
+            const pages = [
+                document.getElementById('page-0'),
+                document.getElementById('page-1'),
+                document.getElementById('page-2')
+            ];
+
+            pages.forEach((page, index) => {
+                if (index === pageIndex) {
+                    page.classList.remove('hidden');
+                    page.classList.remove('page-enter');
+                    void page.offsetWidth; 
+                    page.classList.add('page-enter');
+                } else {
+                    page.classList.add('hidden');
+                }
+            });
+
+            const tabs = [
+                document.getElementById('tab-cover'),
+                document.getElementById('tab-page1'),
+                document.getElementById('tab-page2')
+            ];
+
+            tabs.forEach((tab, index) => {
+                if (index === pageIndex) {
+                    tab.className = "px-3.5 py-2 rounded-full text-xs sm:text-sm font-bold transition-all duration-300 bg-amber-400 text-red-950 shadow-lg ring-2 ring-amber-200 cursor-pointer";
+                } else {
+                    tab.className = "px-3.5 py-2 rounded-full text-xs sm:text-sm font-bold transition-all duration-300 bg-white/15 text-amber-100 hover:bg-white/25 backdrop-blur-sm cursor-pointer";
+                }
+            });
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function openCard() {
+            goToPage(1);
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 70,
+                    spread: 70,
+                    origin: { y: 0.6 },
+                    colors: ['#dc2626', '#fbbf24', '#10b981', '#ffffff']
+                });
+            }
+        }
+
+        function triggerVictoryRoyale() {
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 100,
+                    spread: 85,
+                    origin: { y: 0.65 },
+                    colors: ['#3b82f6', '#8b5cf6', '#facc15', '#ec4899']
+                });
+            }
+        }
+
+        function triggerFireworks() {
+            if (typeof confetti !== 'function') return;
+
+            const duration = 2200;
+            const animationEnd = Date.now() + duration;
+            const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 50 };
+
+            function randomInRange(min, max) {
+                return Math.random() * (max - min) + min;
+            }
+
+            const interval = setInterval(function() {
+                const timeLeft = animationEnd - Date.now();
+
+                if (timeLeft <= 0) {
+                    return clearInterval(interval);
+                }
+
+                const particleCount = 45 * (timeLeft / duration);
+                confetti(Object.assign({}, defaults, {
+                    particleCount,
+                    origin: { x: randomInRange(0.15, 0.35), y: Math.random() - 0.2 },
+                    colors: ['#fbbf24', '#ef4444', '#10b981', '#ffffff']
+                }));
+                confetti(Object.assign({}, defaults, {
+                    particleCount,
+                    origin: { x: randomInRange(0.65, 0.85), y: Math.random() - 0.2 },
+                    colors: ['#fbbf24', '#ef4444', '#10b981', '#ffffff']
+                }));
+            }, 250);
+        }
+
+        function initSnow() {
+            const canvas = document.getElementById('snow-canvas');
+            const ctx = canvas.getContext('2d');
+            let width = window.innerWidth;
+            let height = window.innerHeight;
+            canvas.width = width;
+            canvas.height = height;
+
+            const flakeCount = Math.min(85, Math.floor(width / 12));
+            const flakes = [];
+
+            for (let i = 0; i < flakeCount; i++) {
+                flakes.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    r: Math.random() * 3.2 + 1.2,
+                    d: Math.random() * flakeCount,
+                    speedY: Math.random() * 1.1 + 0.4,
+                    drift: Math.random() * 0.6 - 0.3
+                });
+            }
+
+            let angle = 0;
+
+            function drawSnow() {
+                ctx.clearRect(0, 0, width, height);
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+                ctx.beginPath();
+
+                for (let i = 0; i < flakes.length; i++) {
+                    const f = flakes[i];
+                    ctx.moveTo(f.x, f.y);
+                    ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2, true);
+                }
+                ctx.fill();
+                updateSnow();
+                requestAnimationFrame(drawSnow);
+            }
+
+            function updateSnow() {
+                angle += 0.01;
+                for (let i = 0; i < flakes.length; i++) {
+                    const f = flakes[i];
+                    f.y += f.speedY;
+                    f.x += Math.sin(angle + f.d) * 0.5 + f.drift;
+
+                    if (f.y > height) {
+                        flakes[i] = {
+                            x: Math.random() * width,
+                            y: -10,
+                            r: f.r,
+                            d: f.d,
+                            speedY: f.speedY,
+                            drift: f.drift
+                        };
+                    }
+                }
+            }
+
+            window.addEventListener('resize', () => {
+                width = window.innerWidth;
+                height = window.innerHeight;
+                canvas.width = width;
+                canvas.height = height;
+            });
+
+            drawSnow();
+        }
+
+        window.onload = function() {
+            initSnow();
+        };
+    </script>
+</body>
+</html>
