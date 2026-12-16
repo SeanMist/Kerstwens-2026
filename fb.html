@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Voor Marjan, Dagmar & Nienke 🎄✨💼</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #061815;
+      --card-bg: rgba(13, 39, 36, 0.95);
+      --gold: #f5c451;
+      --gold-light: #ffe7a3;
+      --red: #e03647;
+      --red-dark: #9e1b28;
+      --green-accent: #2ec4b6;
+      --blue-rdw: #38bdf8;
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
+      --border-gold: rgba(245, 196, 81, 0.44);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: radial-gradient(circle at top, #15453d 0%, var(--bg-dark) 82%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px 12px 34px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    #snow-canvas, #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    #confetti-canvas {
+      z-index: 50;
+    }
+
+    .bg-deco {
+      position: fixed;
+      font-size: 2.3rem;
+      opacity: 0.15;
+      pointer-events: none;
+      z-index: 2;
+      animation: floatSlow 6s ease-in-out infinite;
+    }
+    .bg-deco.d1 { top: 5%; left: 4%; animation-delay: 0s; }
+    .bg-deco.d2 { top: 11%; right: 6%; animation-delay: 1.5s; }
+    .bg-deco.d3 { bottom: 9%; left: 5%; animation-delay: 3s; }
+    .bg-deco.d4 { bottom: 7%; right: 5%; animation-delay: 4.5s; }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0) rotate(-5deg); }
+      50% { transform: translateY(-14px) rotate(6deg); }
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 560px;
+      position: relative;
+      z-index: 10;
+    }
+
+    /* ==================== VOORTGANGSBALK & STAPPEN ==================== */
+    .top-nav {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      background: rgba(10, 31, 28, 0.88);
+      border: 1px solid rgba(245, 196, 81, 0.34);
+      padding: 10px 14px;
+      border-radius: 999px;
+      backdrop-filter: blur(10px);
+    }
+
+    .step-dots {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .step-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22);
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+
+    .step-dot.active {
+      width: 24px;
+      background: var(--gold);
+      box-shadow: 0 0 10px rgba(245, 196, 81, 0.65);
+    }
+
+    .step-dot.done {
+      background: var(--green-accent);
+    }
+
+    .step-counter {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--gold-light);
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
+
+    /* ==================== KAART PAGINA BASIS ==================== */
+    .page-card {
+      display: none;
+      background: var(--card-bg);
+      backdrop-filter: blur(16px);
+      border: 2px solid var(--border-gold);
+      border-radius: 30px;
+      padding: 25px 21px 25px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.74), 0 0 50px rgba(245, 196, 81, 0.16);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .page-card.active {
+      display: block;
+      animation: pageEnter 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes pageEnter {
+      from { opacity: 0; transform: translateX(28px) scale(0.97); }
+      to { opacity: 1; transform: translateX(0) scale(1); }
+    }
+
+    .lights-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 4px 13px;
+      border-bottom: 1px dashed rgba(245, 196, 81, 0.26);
+      margin-bottom: 16px;
+    }
+
+    .bulb {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      animation: twinkle 1.3s infinite alternate;
+    }
+    .bulb:nth-child(4n+1) { background: #ff4d5a; box-shadow: 0 0 11px #ff4d5a; animation-delay: 0s; }
+    .bulb:nth-child(4n+2) { background: #f5c451; box-shadow: 0 0 11px #f5c451; animation-delay: 0.3s; }
+    .bulb:nth-child(4n+3) { background: #2ec4b6; box-shadow: 0 0 11px #2ec4b6; animation-delay: 0.6s; }
+    .bulb:nth-child(4n+4) { background: #60a5fa; box-shadow: 0 0 11px #60a5fa; animation-delay: 0.9s; }
+
+    @keyframes twinkle {
+      0% { opacity: 0.38; transform: scale(0.85); }
+      100% { opacity: 1; transform: scale(1.22); }
+    }
+
+    .chapter-badge {
+      display: inline-block;
+      background: rgba(46, 196, 182, 0.16);
+      border: 1px solid rgba(46, 196, 182, 0.45);
+      color: #8bf3e8;
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 5px 13px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .page-title {
+      font-family: 'Mountains of Christmas', cursive;
+      font-size: 2.38rem;
+      line-height: 1.08;
+      color: var(--gold);
+      text-shadow: 0 4px 16px rgba(245, 196, 81, 0.28);
+      margin-bottom: 10px;
+    }
+
+    .page-lead {
+      font-size: 0.96rem;
+      line-height: 1.68;
+      color: var(--text-main);
+      margin-bottom: 14px;
+    }
+
+    .page-subtext {
+      font-size: 0.92rem;
+      line-height: 1.65;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .highlight-gold {
+      color: var(--gold-light);
+      font-weight: 700;
+    }
+
+    .highlight-mint {
+      color: #8bf3e8;
+      font-weight: 700;
+    }
+
+    /* ==================== INTERACTIEVE PODIUM-BOXEN ==================== */
+    .stage-box {
+      background: linear-gradient(180deg, rgba(7, 23, 33, 0.94) 0%, rgba(15, 46, 41, 0.95) 100%);
+      border: 1.5px solid rgba(245, 196, 81, 0.35);
+      border-radius: 22px;
+      padding: 17px 15px;
+      margin-bottom: 16px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Pagina 0: Cadeau */
+    .gift-big {
+      font-size: 5.3rem;
+      display: inline-block;
+      margin: 10px 0 15px;
+      cursor: pointer;
+      animation: floatGift 2.3s ease-in-out infinite;
+      filter: drop-shadow(0 14px 24px rgba(0,0,0,0.55));
+    }
+    @keyframes floatGift {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      25% { transform: translateY(-10px) rotate(-5deg); }
+      75% { transform: translateY(-10px) rotate(5deg); }
+    }
+
+    /* Pagina 1: Trio badges */
+    .trio-pills {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin: 8px 0 10px;
+    }
+    .trio-pill {
+      background: rgba(245, 196, 81, 0.16);
+      border: 1px solid rgba(245, 196, 81, 0.45);
+      color: var(--gold-light);
+      font-size: 0.9rem;
+      font-weight: 800;
+      padding: 7px 15px;
+      border-radius: 999px;
+      animation: pillBob 2.2s ease-in-out infinite;
+    }
+    .trio-pill:nth-child(2) { animation-delay: 0.3s; }
+    .trio-pill:nth-child(3) { animation-delay: 0.6s; }
+    @keyframes pillBob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+
+    /* Pagina 2: Grappen en grollen */
+    .comedy-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+      font-size: 2.3rem;
+      margin-bottom: 8px;
+    }
+    .laugh-bounce {
+      display: inline-block;
+      animation: laughHop 1.1s ease-in-out infinite;
+    }
+    .laugh-bounce:nth-child(2) { animation-delay: 0.25s; }
+    .laugh-bounce:nth-child(3) { animation-delay: 0.5s; }
+    @keyframes laughHop {
+      0%, 100% { transform: translateY(0) rotate(-6deg); }
+      50% { transform: translateY(-8px) rotate(6deg) scale(1.1); }
+    }
+
+    /* Pagina 3: Onderschat hoeveel werk het is */
+    .workload-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+      font-size: 2.3rem;
+      margin-bottom: 8px;
+    }
+    .stack-pulse {
+      display: inline-block;
+      animation: stackGrow 1.6s ease-in-out infinite alternate;
+    }
+    @keyframes stackGrow {
+      from { transform: scale(0.95) rotate(-3deg); }
+      to { transform: scale(1.12) rotate(3deg); }
+    }
+
+    /* Pagina 4: RDW Klanten helpen ondanks geklaag */
+    .rdw-team-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+      font-size: 2.3rem;
+      margin-bottom: 8px;
+    }
+    .car-zoom {
+      display: inline-block;
+      animation: driveWobble 2s ease-in-out infinite;
+    }
+    @keyframes driveWobble {
+      0%, 100% { transform: translateX(-6px); }
+      50% { transform: translateX(6px); }
+    }
+
+    /* Pagina 5: "Ja ik zei het echt" */
+    .confession-card {
+      background: rgba(224, 54, 71, 0.16);
+      border: 1.5px dashed rgba(245, 196, 81, 0.55);
+      border-radius: 18px;
+      padding: 15px 14px;
+      margin: 8px 0 6px;
+    }
+    .confession-quote {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--gold-light);
+      line-height: 1.5;
+      margin-bottom: 6px;
+    }
+    .stamp-tag {
+      display: inline-block;
+      background: var(--red);
+      color: #fff;
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 4px 10px;
+      border-radius: 8px;
+      transform: rotate(-2deg);
+    }
+
+    /* Interactieve actie-knop */
+    .mini-action-btn {
+      background: rgba(245, 196, 81, 0.16);
+      border: 1.5px solid var(--gold);
+      color: var(--gold-light);
+      padding: 10px 16px;
+      border-radius: 14px;
+      font-size: 0.87rem;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 10px;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .mini-action-btn:hover {
+      background: rgba(245, 196, 81, 0.28);
+      transform: scale(1.03);
+    }
+    .mini-action-btn:active {
+      transform: scale(0.97);
+    }
+
+    .action-result {
+      margin-top: 9px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #8bf3e8;
+      min-height: 20px;
+      line-height: 1.45;
+    }
+
+    /* ==================== NAVIGATIE KNOPPEN ONDERAAN ==================== */
+    .nav-footer {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .btn-prev {
+      flex: 0 0 auto;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-muted);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 13px 16px;
+      border-radius: 16px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .btn-prev:hover {
+      background: rgba(255, 255, 255, 0.15);
+      color: #fff;
+    }
+
+    .btn-next {
+      flex: 1;
+      background: linear-gradient(135deg, var(--red), var(--red-dark));
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 14px 18px;
+      border-radius: 16px;
+      font-size: 0.96rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(224, 54, 71, 0.4);
+      transition: all 0.2s ease;
+    }
+    .btn-next:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 30px rgba(224, 54, 71, 0.55);
+    }
+
+    .btn-gold {
+      flex: 1;
+      background: linear-gradient(135deg, #f5c451, #d99b26);
+      color: #131b19;
+      border: none;
+      padding: 15px 20px;
+      border-radius: 16px;
+      font-size: 0.98rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 10px 26px rgba(245, 196, 81, 0.35);
+      transition: all 0.2s ease;
+    }
+    .btn-gold:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 32px rgba(245, 196, 81, 0.5);
+    }
+
+    .signature-box {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px dashed rgba(245, 196, 81, 0.42);
+      border-radius: 20px;
+      padding: 15px;
+      text-align: center;
+      margin: 12px 0;
+    }
+    .signature-name {
+      font-family: 'Mountains of Christmas', cursive;
+      font-size: 2.2rem;
+      color: var(--gold);
+      margin-top: 4px;
+    }
+
+    @media (max-width: 430px) {
+      .page-title { font-size: 2.1rem; }
+      .page-card { padding: 21px 16px 21px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="snow-canvas"></canvas>
+  <canvas id="confetti-canvas"></canvas>
+
+  <div class="bg-deco d1" aria-hidden="true">🎄</div>
+  <div class="bg-deco d2" aria-hidden="true">☕</div>
+  <div class="bg-deco d3" aria-hidden="true">✨</div>
+  <div class="bg-deco d4" aria-hidden="true">🎁</div>
+
+  <main class="app-shell">
+    <!-- Voortgangsbalk bovenin (zichtbaar vanaf pagina 1) -->
+    <nav class="top-nav" id="top-nav" aria-label="Paginanavigatie">
+      <div class="step-dots" id="step-dots"></div>
+      <div class="step-counter" id="step-counter">Pagina 1 / 6</div>
+    </nav>
+
+    <!-- ==================== PAGINA 0: CADEAU UITPAKKEN ==================== -->
+    <section class="page-card active" id="page-0" style="text-align:center;">
+      <div class="chapter-badge">🎄✨ Kerstgroet van jullie favoriete collega</div>
+      <div class="gift-big" onclick="goToPage(1)" title="Tik op het cadeau!">🎁</div>
+      <h1 class="page-title">Voor Marjan, Dagmar & Nienke! 🎄</h1>
+      <p class="page-lead">
+        Een speciale kerstkaart voor de drie toppers die elke werkdag een stuk gezelliger maken (en het toch maar mooi met mij volhouden).
+      </p>
+      <button class="btn-next" style="width:100%;" onclick="goToPage(1)">
+        Open de kerstkaart 🎅✨
+      </button>
+    </section>
+
+    <!-- ==================== PAGINA 1: FIJNE DAGEN & BLIJ OM SAMEN TE WERKEN ==================== -->
+    <section class="page-card" id="page-1">
+      <div class="lights-bar" aria-hidden="true">
+        <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+        <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+        <span class="bulb"></span><span class="bulb"></span>
+      </div>
+      <div class="chapter-badge">🎄 Deel 1 • Kerst & 2027</div>
+      <h1 class="page-title">Fijne dagen & een top 2027! ✨</h1>
+      <p class="page-lead">
+        Lieve <span class="highlight-gold">Marjan, Dagmar en Nienke</span>, ik wens jullie en al jullie naasten hele fijne, warme kerstdagen en een geweldig en gezond <span class="highlight-gold">2027</span>!
+      </p>
+      <div class="stage-box">
+        <div class="trio-pills">
+          <span class="trio-pill">✨ Marjan</span>
+          <span class="trio-pill">✨ Dagmar</span>
+          <span class="trio-pill">✨ Nienke</span>
+        </div>
+        <p style="font-size: 0.92rem; line-height: 1.62; color: var(--text-main);">
+          Ik wil even zeggen dat ik ontzettend blij ben dat ik met jullie mag samenwerken. Zonder jullie zou het op de vloer lang niet zo leuk zijn!
+        </p>
+        <button class="mini-action-btn" onclick="triggerAction('res-1', '🎄🥂 Kerstgroeten afgeleverd bij het Dreamteam!')">
+          🥂 Proost op het team!
+        </button>
+        <div class="action-result" id="res-1"></div>
+      </div>
+      <div class="nav-footer">
+        <button class="btn-prev" onclick="goToPage(0)">← Terug</button>
+        <button class="btn-next" onclick="goToPage(2)">Volgende: Grappen & grollen 😂 →</button>
+      </div>
+    </section>
+
+    <!-- ==================== PAGINA 2: GEEN DAG SAAI & MIJ VERDRAGEN ==================== -->
+    <section class="page-card" id="page-2">
+      <div class="lights-bar" aria-hidden="true">
+        <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+        <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+        <span class="bulb"></span><span class="bulb"></span>
+      </div>
+      <div class="chapter-badge">😂 Deel 2 • Sfeer op de vloer</div>
+      <h1 class="page-title">Geen dag is saai met jullie! 🎭</h1>
+      <p class="page-lead">
+        Met jullie is werkelijk <span class="highlight-gold">geen enkele dag saai</span>. Ik kan jullie grappen en grollen enorm waarderen — en minstens zo belangrijk: <span class="highlight-mint">dat jullie mij ook nog steeds kunnen verdragen</span>!
+      </p>
+      <div class="stage-box">
+        <div class="comedy-row">
+          <span class="laugh-bounce">😂</span>
+          <span class="laugh-bounce">☕</span>
+          <span class="laugh-bounce">🤪</span>
+        </div>
+        <p style="font-size: 0.89rem; line-height: 1.58; color: var(--gold-light);">
+          "Een officiële medaille voor het uithoudingsvermogen om een heel jaar met Sean samen te werken!"
+        </p>
+        <button class="mini-action-btn" onclick="awardMedal()">
+          🏅 Reik de 'Sean-Overlevingsmedaille' uit
+        </button>
+        <div class="action-result" id="res-2"></div>
+      </div>
+      <div class="nav-footer">
+        <button class="btn-prev" onclick="goToPage(1)">← Vorige</button>
+        <button class="btn-next" onclick="goToPage(3)">Volgende: Eerlijke bekentenis 💼 →</button>
+      </div>
+    </section>
+
+    <!-- ==================== PAGINA 3: HET WERK ONDERSCHAT ==================== -->
+    <section class="page-card" id="page-3">
+      <div class="lights-bar" aria-hidden="true">
+        <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+        <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+        <span class="bulb"></span><span class="bulb"></span>
+      </div>
+      <div class="chapter-badge">🙌 Deel 3 • Diep respect</div>
+      <h1 class="page-title">Ik heb jullie werk onderschat! 📈</h1>
+      <p class="page-lead">
+        Eerlijk is eerlijk: <span class="highlight-gold">ik heb het werk dat jullie doen erg onderschat</span>. En ik zie ook dat het alleen maar steeds meer wordt wat er op jullie bordje terechtkomt.
+      </p>
+      <div class="stage-box">
+        <div class="workload-row">
+          <span>📋</span>
+          <span class="stack-pulse">📈</span>
+          <span>💪</span>
+        </div>
+        <p style="font-size: 0.91rem; line-height: 1.6; color: var(--text-main);">
+          Hoe jullie dat allemaal draaiende houden en elke keer weer oppakken: daar heb ik echt heel veel respect voor!
+        </p>
+        <button class="mini-action-btn" onclick="triggerAction('res-3', '👏✨ Dikke pluim voor jullie keiharde inzet dit jaar!')">
+          👏 Geef jullie zelf een dikke pluim
+        </button>
+        <div class="action-result" id="res-3"></div>
+      </div>
+      <div class="nav-footer">
+        <button class="btn-prev" onclick="goToPage(2)">← Vorige</button>
+        <button class="btn-next" onclick="goToPage(4)">Volgende: Klanten van RDW 🚗 →</button>
+      </div>
+    </section>
+
+    <!-- ==================== PAGINA 4: ONDANKS GEKLAAG ELKE DAG VOOR RDW KLANTEN ==================== -->
+    <section class="page-card" id="page-4">
+      <div class="lights-bar" aria-hidden="true">
+        <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+        <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+        <span class="bulb"></span><span class="bulb"></span>
+      </div>
+      <div class="chapter-badge">🚗 Deel 4 • Samen de schouders eronder</div>
+      <h1 class="page-title">Elke dag weer paraat! 🤝</h1>
+      <p class="page-lead">
+        En <span class="highlight-gold">ondanks al ons geklaag</span> tussendoor, staan we er iedere dag weer om ervoor te zorgen dat we <span class="highlight-mint">(en vooral jullie!)</span> de klanten van <span class="highlight-gold">RDW</span> weer top kunnen helpen.
+      </p>
+      <div class="stage-box">
+        <div class="rdw-team-row">
+          <span>🗣️💬</span>
+          <span class="car-zoom">🚘</span>
+          <span>✅🌟</span>
+        </div>
+        <p style="font-size: 0.89rem; line-height: 1.58; color: var(--text-muted);">
+          Eerst even lekker mopperen met een bak koffie, en daarna gewoon weer met een glimlach iedereen verder helpen. Dat is pas teamwork!
+        </p>
+        <button class="mini-action-btn" onclick="rdwBoost()">
+          ☕ Pak een virtuele bak koffie & door!
+        </button>
+        <div class="action-result" id="res-4"></div>
+      </div>
+      <div class="nav-footer">
+        <button class="btn-prev" onclick="goToPage(3)">← Vorige</button>
+        <button class="btn-next" onclick="goToPage(5)">Volgende: Het hoge woord eruit ❤️ →</button>
+      </div>
+    </section>
+
+    <!-- ==================== PAGINA 5: COLLEGIALITEIT & VRIENDSCHAP (JA IK ZEI HET ECHT) ==================== -->
+    <section class="page-card" id="page-5">
+      <div class="lights-bar" aria-hidden="true">
+        <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+        <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+        <span class="bulb"></span><span class="bulb"></span>
+      </div>
+      <div class="chapter-badge">💬 Deel 5 • Zwart op wit</div>
+      <h1 class="page-title">Ja, ik zei het echt! 😉❤️</h1>
+      <p class="page-lead">
+        Voordat jullie denken dat jullie ogen jullie bedriegen met deze kerstdagen, staat het hier toch echt zwart op wit:
+      </p>
+      <div class="stage-box">
+        <div class="confession-card">
+          <div class="confession-quote">
+            "Bedankt voor dit jaar aan collegialiteit en vriendschap."
+          </div>
+          <span class="stamp-tag">Ja, ik zei het echt! 😂</span>
+        </div>
+        <p style="font-size: 0.87rem; color: var(--text-muted); margin-top: 8px;">
+          Snel een screenshot maken voordat ik het weer ontken!
+        </p>
+        <button class="mini-action-btn" onclick="lockQuote()">
+          🔒 Leg deze uitspraak vast voor 2027
+        </button>
+        <div class="action-result" id="res-5"></div>
+      </div>
+      <div class="nav-footer">
+        <button class="btn-prev" onclick="goToPage(4)">← Vorige</button>
+        <button class="btn-next" onclick="goToPage(6)">Naar de afsluiting 🎄 →</button>
+      </div>
+    </section>
+
+    <!-- ==================== PAGINA 6: GRANDE FINALE ==================== -->
+    <section class="page-card" id="page-6" style="text-align:center;">
+      <div class="lights-bar" aria-hidden="true">
+        <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+        <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+        <span class="bulb"></span><span class="bulb"></span>
+      </div>
+      <div class="chapter-badge">🎄✨ Fijne Kerstdagen & Gelukkig 2027 ✨🎄</div>
+      <h1 class="page-title">Geniet van de feestdagen! 🥂</h1>
+      <p class="page-lead">
+        Lieve <span class="highlight-gold">Marjan, Dagmar & Nienke</span>: geniet heerlijk van de vrije dagen samen met jullie dierbaren, rust goed uit en op naar een mooi, gezellig en succesvol <strong>2027</strong> samen!
+      </p>
+
+      <div class="signature-box">
+        <div style="font-size: 0.88rem; color: var(--text-muted);">Met warme kerstgroeten,</div>
+        <div class="signature-name">Groetjes, Sean 🎅🎄🥂</div>
+      </div>
+
+      <button class="btn-gold" style="width:100%;" onclick="grandFinale()">
+        🥂✨ Proost op Marjan, Dagmar & Nienke! 🎆
+      </button>
+      <div class="action-result" id="res-6" style="margin-top:12px;"></div>
+
+      <div class="nav-footer">
+        <button class="btn-prev" onclick="goToPage(5)">← Vorige</button>
+        <button class="btn-prev" style="flex:1;" onclick="goToPage(0)">🔄 Opnieuw bekijken</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const totalPages = 6;
+    let currentPage = 0;
+
+    // Bouw stipjes bovenin
+    const dotsContainer = document.getElementById('step-dots');
+    for (let i = 1; i <= totalPages; i++) {
+      const dot = document.createElement('span');
+      dot.className = 'step-dot';
+      dot.title = `Ga naar pagina ${i}`;
+      dot.onclick = () => goToPage(i);
+      dotsContainer.appendChild(dot);
+    }
+
+    function goToPage(pageNum) {
+      document.querySelectorAll('.page-card').forEach(card => card.classList.remove('active'));
+      const target = document.getElementById(`page-${pageNum}`);
+      if (target) target.classList.add('active');
+
+      currentPage = pageNum;
+      const topNav = document.getElementById('top-nav');
+      const counter = document.getElementById('step-counter');
+      const dots = document.querySelectorAll('.step-dot');
+
+      if (pageNum === 0) {
+        topNav.style.display = 'none';
+      } else {
+        topNav.style.display = 'flex';
+        counter.textContent = `Pagina ${pageNum} / ${totalPages}`;
+        dots.forEach((d, idx) => {
+          d.classList.remove('active', 'done');
+          if (idx + 1 === pageNum) d.classList.add('active');
+          else if (idx + 1 < pageNum) d.classList.add('done');
+        });
+      }
+
+      if (pageNum === 1 || pageNum === 6) {
+        spawnConfetti(85);
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function triggerAction(id, msg) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = msg;
+      spawnConfetti(60);
+    }
+
+    function awardMedal() {
+      document.getElementById('res-2').textContent = '🏅🏅🏅 Gouden medaille toegekend aan Marjan, Dagmar & Nienke!';
+      spawnConfetti(70);
+    }
+
+    function rdwBoost() {
+      document.getElementById('res-4').textContent = '☕🚘 Bakje koffie op, geklaag klaar: de RDW-klanten zijn weer in top-handen!';
+      spawnConfetti(65);
+    }
+
+    function lockQuote() {
+      document.getElementById('res-5').textContent = '🔒✅ Officieel vastgelegd: "Collegialiteit en vriendschap" — geen weg meer terug!';
+      spawnConfetti(85);
+    }
+
+    function grandFinale() {
+      document.getElementById('res-6').textContent = '🥂🎄✨ Fijne kerstdagen en een geweldig 2027, toppers!';
+      spawnConfetti(160);
+    }
+
+    // Sneeuw animatie
+    const snowCanvas = document.getElementById('snow-canvas');
+    const snowCtx = snowCanvas.getContext('2d');
+    let flakes = [];
+
+    function resizeCanvases() {
+      snowCanvas.width = window.innerWidth;
+      snowCanvas.height = window.innerHeight;
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+
+    function initSnow() {
+      flakes = [];
+      const count = Math.min(90, Math.floor(window.innerWidth / 7));
+      for (let i = 0; i < count; i++) {
+        flakes.push({
+          x: Math.random() * snowCanvas.width,
+          y: Math.random() * snowCanvas.height,
+          r: Math.random() * 3.3 + 1.2,
+          speedY: Math.random() * 1.1 + 0.45,
+          speedX: Math.random() * 0.6 - 0.3,
+          opacity: Math.random() * 0.65 + 0.25
+        });
+      }
+    }
+
+    function drawSnow() {
+      snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+      for (const f of flakes) {
+        snowCtx.beginPath();
+        snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        snowCtx.fillStyle = `rgba(255, 255, 255, ${f.opacity})`;
+        snowCtx.fill();
+
+        f.y += f.speedY;
+        f.x += f.speedX + Math.sin(f.y * 0.015) * 0.25;
+
+        if (f.y > snowCanvas.height) { f.y = -5; f.x = Math.random() * snowCanvas.width; }
+        if (f.x > snowCanvas.width) f.x = 0;
+        if (f.x < 0) f.x = snowCanvas.width;
+      }
+      requestAnimationFrame(drawSnow);
+    }
+
+    // Confetti animatie
+    const confettiCanvas = document.getElementById('confetti-canvas');
+    const confettiCtx = confettiCanvas.getContext('2d');
+    let particles = [];
+    let confettiRunning = false;
+
+    function spawnConfetti(amount) {
+      const colors = ['#f5c451', '#ffe49e', '#e03647', '#2ec4b6', '#ffffff', '#38bdf8'];
+      for (let i = 0; i < amount; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const velocity = Math.random() * 8.5 + 3;
+        particles.push({
+          x: confettiCanvas.width / 2,
+          y: confettiCanvas.height * 0.55,
+          vx: Math.cos(angle) * velocity,
+          vy: Math.sin(angle) * velocity - 4.2,
+          size: Math.random() * 7 + 4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rotation: Math.random() * 360,
+          rotSpeed: Math.random() * 10 - 5,
+          alpha: 1
+        });
+      }
+      if (!confettiRunning) {
+        confettiRunning = true;
+        animateConfetti();
+      }
+    }
+
+    function animateConfetti() {
+      confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      particles.forEach((p, idx) => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.18;
+        p.vx *= 0.99;
+        p.rotation += p.rotSpeed;
+        p.alpha -= 0.012;
+        if (p.alpha <= 0) {
+          particles.splice(idx, 1);
+          return;
+        }
+        confettiCtx.save();
+        confettiCtx.globalAlpha = p.alpha;
+        confettiCtx.translate(p.x, p.y);
+        confettiCtx.rotate((p.rotation * Math.PI) / 180);
+        confettiCtx.fillStyle = p.color;
+        confettiCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+        confettiCtx.restore();
+      });
+
+      if (particles.length > 0) {
+        requestAnimationFrame(animateConfetti);
+      } else {
+        confettiRunning = false;
+      }
+    }
+
+    window.addEventListener('resize', () => {
+      resizeCanvases();
+      initSnow();
+    });
+
+    resizeCanvases();
+    initSnow();
+    drawSnow();
+  </script>
+</body>
+</html>
